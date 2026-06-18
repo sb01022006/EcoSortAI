@@ -1,0 +1,28 @@
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Operating system files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+
+# Streamlit run files and configurations
+.streamlit/
+.streamlit/config.toml
+
+# Heavy/unneeded ML files (the app runs on waste_classifier.tflite)
+*.h5
+dataset/
+reports/

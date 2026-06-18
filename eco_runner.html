@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Eco Runner 2070</title>
+<style>
+body{margin:0;background:#081c15;font-family:Arial;color:white;overflow:hidden}
+#hud{position:absolute;top:10px;left:10px;z-index:10;background:rgba(0,0,0,.4);padding:10px;border-radius:10px}
+canvas{display:block;background:linear-gradient(#0b3d2e,#1b4332)}
+#gameover{display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+background:white;color:black;padding:25px;border-radius:15px;text-align:center}
+button{padding:10px 20px}
+</style>
+</head>
+<body>
+<div id="hud">
+<div id="score">🏆 Score: 0</div>
+<div id="lives">❤️ Lives: 3</div>
+<div id="level">🚀 Level: 1</div>
+<div id="best">🥇 Best: 0</div>
+</div>
+
+<canvas id="game"></canvas>
+
+<div id="gameover">
+<h1>GAME OVER</h1>
+<p id="final"></p>
+<button onclick="location.reload()">Play Again</button>
+</div>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+const lanes=[canvas.width*0.3,canvas.width*0.5,canvas.width*0.7];
+let lane=1;
+let score=0,lives=3,level=1,speed=5;
+let best=localStorage.getItem("eco_best")||0;
+document.getElementById("best").innerText="🥇 Best: "+best;
+
+const player={x:lanes[lane],y:canvas.height-120,w:60,h:60};
+const items=[];
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="ArrowLeft"&&lane>0) lane--;
+ if(e.key==="ArrowRight"&&lane<2) lane++;
+ player.x=lanes[lane];
+});
+
+function spawn(){
+ const good=Math.random()>0.3;
+ items.push({
+   lane:Math.floor(Math.random()*3),
+   y:-50,
+   good:good
+ });
+}
+
+setInterval(spawn,900);
+
+function drawPlayer(){
+ ctx.fillStyle="#00ff88";
+ ctx.fillRect(player.x-30,player.y,60,60);
+}
+
+function drawItems(){
+ items.forEach((it,i)=>{
+   it.y+=speed;
+   ctx.font="40px Arial";
+   ctx.fillText(it.good?"♻️":"☣️",lanes[it.lane]-20,it.y);
+
+   if(Math.abs(lanes[it.lane]-player.x)<40 &&
+      it.y>player.y-20 &&
+      it.y<player.y+50){
+
+      if(it.good){
+        score+=10;
+      }else{
+        lives--;
+      }
+      items.splice(i,1);
+   }
+
+   if(it.y>canvas.height) items.splice(i,1);
+ });
+}
+
+function updateHUD(){
+ level=Math.floor(score/100)+1;
+ speed=5+level*0.5;
+
+ document.getElementById("score").innerText="🏆 Score: "+score;
+ document.getElementById("lives").innerText="❤️ Lives: "+lives;
+ document.getElementById("level").innerText="🚀 Level: "+level;
+}
+
+function gameOver(){
+ if(score>best){
+   localStorage.setItem("eco_best",score);
+ }
+ document.getElementById("gameover").style.display="block";
+ document.getElementById("final").innerHTML=
+ "Score: "+score+"<br>Level: "+level;
+}
+
+function loop(){
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+
+ ctx.strokeStyle="white";
+ ctx.lineWidth=4;
+ ctx.beginPath();
+ ctx.moveTo(canvas.width*0.4,0);
+ ctx.lineTo(canvas.width*0.4,canvas.height);
+ ctx.moveTo(canvas.width*0.6,0);
+ ctx.lineTo(canvas.width*0.6,canvas.height);
+ ctx.stroke();
+
+ drawPlayer();
+ drawItems();
+ updateHUD();
+
+ if(lives<=0){
+   gameOver();
+   return;
+ }
+
+ requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>

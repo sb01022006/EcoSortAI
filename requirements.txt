@@ -1,0 +1,6 @@
+streamlit
+tflite-runtime
+numpy
+pillow
+plotly
+reportlab
