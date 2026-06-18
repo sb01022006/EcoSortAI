@@ -1,4 +1,4 @@
-# 🌍 EcoSort AI 2.0
+# 🌍 EcoSort AI
 
 ### AI-Powered Sustainable Waste Management & Environmental Awareness Platform
 
